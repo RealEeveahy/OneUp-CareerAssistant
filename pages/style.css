@@ -1,0 +1,36 @@
+.form {
+    border-width: 2px;
+    flex: 1;
+}
+
+.scrollable {
+    max-height: 80%;
+    overflow: scroll;
+    overflow-x: hidden;
+}
+
+.form_item {
+    flex: 1;
+    display: flex;
+    margin: 10px;
+    flex-direction: column;
+}
+
+.short_item {
+    width: 40%;
+}
+
+.job {
+    border-radius: 25px;
+    padding: 20px;
+    border: 1px solid black;
+    margin: 5px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+body {
+    margin-top: 0;
+    padding: 0;
+}

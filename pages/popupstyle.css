@@ -1,0 +1,16 @@
+body {
+    height: fit-content;
+    padding: 5px;
+}
+
+.horizontal_group {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.horizontal_fill {
+    display: block;
+    width: 100%;
+    margin-bottom: 4px;
+}

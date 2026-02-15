@@ -1,0 +1,99 @@
+<html>
+    <head>
+        <title>OneUp Profile Page</title>
+        <link rel="stylesheet" href="style.css"/>
+    </head>
+    <body>
+        <div style="background-color:linen; padding: 10px;">
+            <h1> OneUp Career Assistant - Made by Mae! </h1>
+        </div>
+
+        <div style="margin: 5px; display: flex; gap: 20px;">
+            <div id="form" class="form">
+                <h2>Core Profile</h2>
+
+                <div class="form_item short_item">
+                    <strong>First Name</strong>
+                    <textarea id="firstname_area"></textarea>
+                </div>
+                <div class="form_item short_item">
+                    <strong>Last Name</strong>
+                    <textarea id="lastname_area"></textarea>
+                </div>
+                <div class="form_item short_item">
+                    <strong>Email Address</strong>
+                    <textarea id="email_area"></textarea>
+                </div>
+                <div class="form_item short_item">
+                    <strong>Mobile Number</strong>
+                    <textarea id="mobile_area"></textarea>
+                </div>
+                <div class="form_item">
+                    <strong>Residential Address</strong>
+                    <textarea id="address_area"></textarea>
+                </div>
+                <div class="form_item short_item">
+                    <strong>Postcode</strong>
+                    <textarea id="postcode_area"></textarea>
+                </div>
+                <div class="form_item short_item">
+                    <strong>Country</strong>
+                    <textarea id="country_area"></textarea>
+                </div>
+
+                <button id="save_button">Save Changes</button>
+            </div>
+
+            <div class="form">
+                <h2>Saved Jobs</h2>
+                <div id="bookmarks" class="form scrollable">
+
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h2>Career Profile</h2>
+
+            <div id="" style="margin-top: 5px; display: flex; margin-left: 20px;">
+
+                <div class="form">
+                    <h3>Work Experience</h3>
+
+                    <div id="experience_container">
+
+                    </div>
+
+                    <button id="add_experience">+ New</button>
+                    <button id="save_experience">Save Changes</button>
+                </div>
+
+                <div class="form">
+                    <h3>Education</h3>
+
+                    <div id="education_container">
+
+                    </div>
+
+                    <button id="add_education">+ New</button>
+                    <button id="save_education">Save Changes</button>
+                </div>
+
+            </div>
+        </div>
+
+        <div>
+            <h2>Manage Saved Responses</h2>
+            <h3>These responses will be available from the suggestions popup.</h3>
+
+            <div id="responses_container" style="margin-top: 5px; display: flex; margin-left: 20px;">
+                
+            </div>
+        </div>
+
+        <h3 style="margin-top: 100px;">Debug outputs:</h3>
+        <p id="show"></p>
+        <p id="bookmarks_raw"></p>
+        <script src="../scripts/storage.js"></script>
+    </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "OneUp Career Assistant",
+  "description": "An extension that assists in making job applications.",
+  "version": "1.0",
+  "manifest_version": 3,
+  "permissions" : ["activeTab", "scripting", "storage", "bookmarks"],
+  "action": {
+    "default_popup": "pages/hello.html",
+    "default_icon": "images/hello_extensions.png"
+  },
+  "background": {
+    "service-worker": "scripts/background.js"
+  },
+  "host_permissions": [
+  "<all_urls>"
+  ]
+}
