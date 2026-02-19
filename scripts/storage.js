@@ -97,6 +97,7 @@ function LoadSavedJobs() {
                 // the primary container for a job
                 const listItem = document.createElement('div');
                 listItem.classList.add("job");
+                listItem.classList.add("objects_inline");
 
                 // container for items floating left (text)
                 const textContainer = document.createElement('div');
@@ -130,18 +131,36 @@ function LoadSavedJobs() {
 }
 
 function LoadSavedResponses(responses) {
-    responses.forEach(r => {
+    dom.responses.container.replaceChildren();
+    responses.forEach((r,index) => {
         // the primary container for a job
         const listItem = document.createElement('div');
         listItem.classList.add("job");
 
         // container for items floating left (text)
-        const textContainer = document.createElement('div');
-        listItem.appendChild(textContainer);
+        const topContainer = document.createElement('div');
+        listItem.appendChild(topContainer);
+        topContainer.classList.add("ojects_inline");
+
+        const tag = document.createElement('p');
+        tag.textContent = r.origin + " on " + r.date;
+        topContainer.appendChild(tag);
+
+        // delete button
+        const deleteResponse = document.createElement('button');
+        deleteResponse.textContent = "Remove";
+        deleteResponse.addEventListener('click', () => {
+            DeleteSavedResponse(index);
+        });
+        topContainer.appendChild(deleteResponse);
 
         const response_box = document.createElement('textarea');
-        response_box.value = r;
-        textContainer.appendChild(response_box);
+        response_box.value = r.content;
+        Object.assign(response_box.style, {
+            width: '300px'
+        });
+        response_box.rows = 4;
+        listItem.appendChild(response_box);
 
         // add to the dom
         dom.responses.container.appendChild(listItem);
@@ -268,5 +287,22 @@ function DeleteSavedJob(bookmark_id)
     {
         chrome.bookmarks.remove(bookmark_id);
         LoadSavedJobs();
+    }
+}
+function DeleteSavedResponse(response_index)
+{
+    if(confirm("This action cannot be undone. Confirm?"))
+    {
+        chrome.storage.local.get({ saved_responses : []}, (result) => {
+            const items = result.saved_responses;
+            items.splice(response_index,1);
+            chrome.storage.local.set({ saved_responses : items}, () => {
+                console.log("deleted response, " + items);
+
+                chrome.storage.local.get({ saved_responses : []}, (updated) => {
+                    LoadSavedResponses(updated);
+                });
+            });
+        });     
     }
 }

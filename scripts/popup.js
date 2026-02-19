@@ -1,8 +1,8 @@
 document.addEventListener('DOMContentLoaded', async () => {
-    // button in the popup
-    const scriptButton = document.getElementById('run-button');
-    scriptButton.addEventListener('click', () => {
-        chrome.storage.local.get(null, (data) => {
+    chrome.storage.local.get(null, (data) => {
+        // button in the popup
+        const scriptButton = document.getElementById('run-button');
+        scriptButton.addEventListener('click', () => {
             console.log(JSON.stringify(data));
             chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
                 chrome.scripting.executeScript({
@@ -11,30 +11,32 @@ document.addEventListener('DOMContentLoaded', async () => {
                     args: [data]
                 });
             });
-        })
-    });
+        });
 
-    // response suggestions ui toggle
-    const toggle = document.getElementById("suggest-toggle");
-    // load state
-    chrome.storage.local.get({ enabled: false }, ({enabled}) => {
-        toggle.checked = enabled;
-    });
-    toggle.addEventListener('change', () => {
-        const enabled = toggle.checked;
-        console.log('toggled to '+ enabled);
-        chrome.storage.local.set({enabled});
 
-        // enabled logic only temporarily
-        if(enabled)
-        {
-            chrome.tabs.query({ active : true, currentWindow: true}, (tabs) => {
-                chrome.scripting.executeScript({
-                    target: {tabId: tabs[0].id},
-                    func : AddPageListeners
-                });
-            });        
-        }
+        // response suggestions ui toggle
+        const toggle = document.getElementById("suggest-toggle");
+        // load state
+        chrome.storage.local.get({ enabled: false }, ({enabled}) => {
+            toggle.checked = enabled;
+        });
+        toggle.addEventListener('change', () => {
+            const enabled = toggle.checked;
+            console.log('toggled to '+ enabled);
+            chrome.storage.local.set({enabled});
+
+            // enabled logic only temporarily
+            if(enabled)
+            {
+                chrome.tabs.query({ active : true, currentWindow: true}, (tabs) => {
+                    chrome.scripting.executeScript({
+                        target: {tabId: tabs[0].id},
+                        func : AddPageListeners,
+                        args : [data]
+                    });
+                });        
+            }
+        });
     });
 
     const bookmarkButton = document.getElementById("bookmark-button");
@@ -154,7 +156,7 @@ function FillForm(profile)
     });
 }
 
-function AddPageListeners()
+function AddPageListeners(profile)
 {
     const formAreas = document.querySelectorAll("input, textarea");
 
@@ -173,7 +175,8 @@ function AddPageListeners()
             borderRadius: '6px',
             padding: '8px 12px',
             background : 'white',
-            pointerEvents: 'auto'
+            pointerEvents: 'auto',
+            maxWidth: '400px'
         })
         document.body.appendChild(suggestion);
 
@@ -182,24 +185,21 @@ function AddPageListeners()
         // save button
         const saveSub = document.createElement('div');
         const saveButton = document.createElement('button');
+        saveButton.textContent = "Save Response";
         saveButton.addEventListener('click', () => {
             // load the list of saved responses, add the new response, save all
             chrome.storage.local.get({['saved_responses'] : []}, (result) => {
                 const items = result['saved_responses'];
 
-                chrome.tabs.query({ active: true, currentWindow: true}, (tabs) => {
-                    let tab = tabs[0];
+                const newResponse = {
+                    content : element.value,
+                    date : (new Date()).toISOString().split('T')[0],
+                    origin : "'" + (element.placeholder ?? element.getAttribute("name")) + "' from : " + getCurrentTab().name
+                }
+                items.push(newResponse);
 
-                    const newResponse = {
-                        content : element.value,
-                        date : (new Date()).toISOString().split('T')[0],
-                        origin : tab.title
-                    }
-                    items.push(newResponse);
-
-                    chrome.storage.local.set({['saved_responses']: items}, () => {
-                        console.log("Saved respopnse successfully");
-                    })
+                chrome.storage.local.set({['saved_responses']: items}, () => {
+                    console.log("Saved response successfully");
                 })
             })
         });
@@ -210,8 +210,29 @@ function AddPageListeners()
 
         // suggestions
         const suggestSub = document.createElement('div');
-        suggestSub.textContent = "Suggestions will go here";
+        suggestSub.textContent = "Suggested Responses - Click to paste!";
         suggestion.appendChild(suggestSub);
+        const suggestScroller = document.createElement('div');
+        suggestScroller.classList.add("scrollable");
+        suggestSub.appendChild(suggestScroller);
+
+        function getSuggestionButton(content) {
+            const b = document.createElement('button');
+            b.classList.add("suggest_button");
+            b.textContent = content.slice(0, 99) + "...";
+
+            b.addEventListener('click', () => {
+                element.value = content;
+            });
+
+            return b;
+        }
+        
+        suggestScroller.appendChild(getSuggestionButton(profile.education[0].description));
+        suggestScroller.appendChild(getSuggestionButton(profile.experience[0].description));
+        profile.saved_responses.forEach(response => {
+            suggestScroller.appendChild(getSuggestionButton(response.content));
+        });
 
         // default
         const defaultSub = document.createElement('div');
@@ -238,8 +259,6 @@ function AddPageListeners()
                 saveSub.style.display = 'none';
                 suggestSub.style.display = 'block';
                 defaultSub.style.display = 'none';
-
-                suggestSub.textContent = "It seems like this box is empty. normally i'd suggest something, but that hasn't been implemented!";
             }
             else 
             {
@@ -250,9 +269,15 @@ function AddPageListeners()
             }
         })
         element.addEventListener('blur', () => {
-            suggestion.style.display = 'none';
+            //suggestion.style.display = 'none';
         })
     })
 
     console.log("OneUp listeners attached.");
+}
+
+async function getCurrentTab() {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true})
+    console.log(tab);
+    return tab[0];
 }
